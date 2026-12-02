@@ -3,6 +3,7 @@ from don_hang import make_orders, money, format_order, total_cod, find_order, ad
 
 
 def show_menu():
+    """Có sẵn. In menu chính."""
     print()
     print("===== BƯU CỤC GHTK - ĐƠN GIAO TRONG NGÀY =====")
     print("1. Xem danh sách đơn và tổng tiền thu hộ")
@@ -13,68 +14,75 @@ def show_menu():
 
 
 def show_orders(orders):
-    if len(orders) == 0:
+    """Chức năng 1: in danh sách có số thứ tự và dòng tổng; danh sách rỗng in "Danh sách đơn đang trống."."""
+    if not orders:
         print("Danh sách đơn đang trống.")
         return
 
-    for index, order in enumerate(orders, start=1):
-        print(f"{index}. {format_order(order)}")
+    stt = 1
+    for order in orders:
+        print(f"{stt}. {format_order(order)}")
+        stt += 1
 
-    order_count, cod_sum = total_cod(orders)
-    print(f"Tổng: {order_count} đơn, thu hộ {money(cod_sum)}")
+    so_don, tong_thu_ho = total_cod(orders)
+    print(f"Tổng: {so_don} đơn, thu hộ {money(tong_thu_ho)}")
 
 
 def add_menu(orders):
-    code = input("Nhập mã đơn: ")
-    name = input("Nhập người nhận: ")
-    district = input("Nhập quận: ")
-    cod_text = input("Nhập tiền thu hộ: ")
+    """Chức năng 2: hỏi mã, người nhận, quận, tiền thu hộ; in kết quả hoặc "Lỗi: <thông báo>"."""
+    ma_don = input("Nhập mã đơn: ")
+    nguoi_nhan = input("Nhập người nhận: ")
+    quan = input("Nhập quận: ")
+    tien_cod = input("Nhập tiền thu hộ: ")
 
+    # Bắt lỗi để nếu nhập sai chương trình vẫn quay lại menu được
     try:
-        new_order = add_order(orders, code, name, district, cod_text)
-        print(f"Đã thêm đơn {new_order[0]}. Hiện có {len(orders)} đơn.")
-    except ValueError as error:
-        print(f"Lỗi: {error}")
+        don_moi = add_order(orders, ma_don, nguoi_nhan, quan, tien_cod)
+        print(f"Đã thêm đơn {don_moi[0]}. Hiện có {len(orders)} đơn.")
+    except ValueError as err:
+        print(f"Lỗi: {err}")
 
 
 def find_menu(orders):
-    code = input("Nhập mã đơn: ")
-    order, steps = find_order(orders, code)
+    """Chức năng 3: hỏi mã đơn, in đơn tìm thấy hoặc thông báo không tìm thấy, kèm số mã đã so sánh."""
+    ma_nhap = input("Nhập mã đơn: ")
+    ket_qua, so_buoc = find_order(orders, ma_nhap)
 
-    if order is not None:
-        print(f"Tìm thấy: {format_order(order)} (đã so sánh {steps} mã).")
+    if ket_qua is not None:
+        print(f"Tìm thấy: {format_order(ket_qua)} (đã so sánh {so_buoc} mã).")
     else:
-        clean_code = code.strip().upper()
-        print(f"Không tìm thấy đơn {clean_code} (đã so sánh {steps} mã).")
+        ma_chuan = ma_nhap.strip().upper()
+        print(f"Không tìm thấy đơn {ma_chuan} (đã so sánh {so_buoc} mã).")
 
 
 def district_menu(orders):
-    district = input("Nhập quận: ")
-    clean_district = district.strip()
-    if clean_district == "":
+    """Chức năng 4: hỏi tên quận, in số đơn; tên trống in "Lỗi: Quận không được để trống"."""
+    quan_nhap = input("Nhập quận: ").strip()
+    if quan_nhap == "":
         print("Lỗi: Quận không được để trống")
         return
 
-    count = count_by_district(orders, clean_district)
-    print(f"Quận {clean_district} có {count} đơn.")
+    so_don = count_by_district(orders, quan_nhap)
+    print(f"Quận {quan_nhap} có {so_don} đơn.")
 
 
 def main():
+    """Vòng lặp menu: đọc lựa chọn 1-5, gọi chức năng tương ứng; lựa chọn sai in thông báo và hỏi lại."""
     orders = make_orders()
 
     while True:
         show_menu()
-        choice = input("Chọn chức năng (1-5): ").strip()
+        chon = input("Chọn chức năng (1-5): ").strip()
 
-        if choice == "1":
+        if chon == "1":
             show_orders(orders)
-        elif choice == "2":
+        elif chon == "2":
             add_menu(orders)
-        elif choice == "3":
+        elif chon == "3":
             find_menu(orders)
-        elif choice == "4":
+        elif chon == "4":
             district_menu(orders)
-        elif choice == "5":
+        elif chon == "5":
             print("Đã lưu ca làm việc. Tạm biệt!")
             break
         else:

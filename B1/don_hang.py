@@ -1,3 +1,8 @@
+"""Nghiệp vụ danh sách đơn giao trong ngày của bưu cục Giao Hàng Tiết Kiệm (GHTK).
+
+Mỗi đơn là một list: [mã đơn, người nhận, quận, tiền thu hộ (đồng)].
+"""
+
 SAMPLE_ORDERS = [
     ["GH1001", "Nguyễn Văn An", "Cầu Giấy", 350000],
     ["GH1002", "Trần Thị Bình", "Đống Đa", 0],
@@ -24,70 +29,68 @@ def format_order(order):
 
 def total_cod(orders):
     """Trả về bộ (số đơn, tổng tiền thu hộ)."""
-    total_amount = 0
-    # Cộng dồn tiền thu hộ của từng đơn trong danh sách
+    tong_tien = 0
     for order in orders:
-        total_amount += order[3]
-    return len(orders), total_amount
+        tong_tien += order[3]
+    return len(orders), tong_tien
 
 
 def find_order(orders, code):
     """Tìm đơn theo mã (không phân biệt hoa thường, bỏ khoảng trắng hai đầu).
     Trả về bộ (đơn tìm thấy hoặc None, số lần so sánh mã)."""
-    target_code = code.strip().upper()
-    steps = 0
-    # Duyệt từ đầu danh sách và dừng ngay khi gặp mã khớp
+    ma_can_tim = code.strip().upper()
+    so_lan_so = 0
+
+    # Đi từ đầu bảng, thấy khớp mã thì trả về ngay không xét tiếp
     for order in orders:
-        steps += 1
-        if order[0].upper() == target_code:
-            return order, steps
-    return None, steps
+        so_lan_so += 1
+        if order[0].upper() == ma_can_tim:
+            return order, so_lan_so
+    return None, so_lan_so
 
 
 def add_order(orders, code, name, district, cod_text):
     """Thêm đơn vào cuối danh sách và trả về đơn mới. Dữ liệu sai báo ValueError (danh sách giữ nguyên):
     "Mã đơn không được để trống", "Mã đơn <MÃ> đã tồn tại", "Người nhận không được để trống",
     "Quận không được để trống", "Tiền thu hộ phải là số nguyên không âm"."""
-    clean_code = code.strip().upper()
-    if clean_code == "":
+    ma_don = code.strip().upper()
+    if ma_don == "":
         raise ValueError("Mã đơn không được để trống")
 
-    # Kiểm tra trùng mã với các đơn đã có
-    found_order, _ = find_order(orders, clean_code)
-    if found_order is not None:
-        raise ValueError(f"Mã đơn {clean_code} đã tồn tại")
+    # Tận dụng lại hàm tìm đơn để kiểm tra trùng mã
+    don_cu, _ = find_order(orders, ma_don)
+    if don_cu is not None:
+        raise ValueError(f"Mã đơn {ma_don} đã tồn tại")
 
-    clean_name = name.strip()
-    if clean_name == "":
+    nguoi_nhan = name.strip()
+    if nguoi_nhan == "":
         raise ValueError("Người nhận không được để trống")
 
-    clean_district = district.strip()
-    if clean_district == "":
+    quan = district.strip()
+    if quan == "":
         raise ValueError("Quận không được để trống")
 
-    # Chuyển chuỗi tiền thu hộ sang số nguyên và kiểm tra không âm
-    clean_cod = str(cod_text).strip()
+    # Kiểm tra tiền COD phải đổi được ra int và >= 0
     try:
-        cod_amount = int(clean_cod)
+        tien_cod = int(str(cod_text).strip())
     except ValueError:
         raise ValueError("Tiền thu hộ phải là số nguyên không âm")
-    if cod_amount < 0:
+    if tien_cod < 0:
         raise ValueError("Tiền thu hộ phải là số nguyên không âm")
 
-    new_order = [clean_code, clean_name, clean_district, cod_amount]
-    orders.append(new_order)
-    return new_order
+    don_moi = [ma_don, nguoi_nhan, quan, tien_cod]
+    orders.append(don_moi)
+    return don_moi
 
 
 def count_by_district(orders, district):
     """Số đơn của một quận (không phân biệt hoa thường, bỏ khoảng trắng hai đầu)."""
-    target_district = district.strip().lower()
-    if target_district == "":
+    ten_quan = district.strip().lower()
+    if ten_quan == "":
         return 0
 
-    count = 0
-    # Duyệt hết danh sách để đếm các đơn thuộc quận cần tìm
+    dem = 0
     for order in orders:
-        if order[2].strip().lower() == target_district:
-            count += 1
-    return count
+        if order[2].strip().lower() == ten_quan:
+            dem += 1
+    return dem
